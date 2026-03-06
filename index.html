@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reporte Diario — Reuniones y Visitas</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Librerías externas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════ -->
+  <header class="hdr">
+    <div class="hdr-icon"></div>
+    <div>
+      <h1>Control Diario</h1>
+      <p>Reuniones · Visitas — Región Norte</p>
+    </div>
+    <div class="hdr-badge" id="todayBadge"></div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ══════════════════════════════════════
+         PASOS / PROGRESS
+    ══════════════════════════════════════ -->
+    <nav class="steps">
+      <div class="step active" id="s1">
+        <div class="snum">1</div>
+        <div class="sinfo">Cargar archivos<small>REU + VIS</small></div>
+      </div>
+      <div class="step" id="s2">
+        <div class="snum">2</div>
+        <div class="sinfo">Fecha y ausencias<small>Novedades del día</small></div>
+      </div>
+      <div class="step" id="s3">
+        <div class="snum">3</div>
+        <div class="sinfo">Generar tabla<small>Colores automáticos</small></div>
+      </div>
+      <div class="step" id="s4">
+        <div class="snum">4</div>
+        <div class="sinfo">Imagen + mensajes<small>Listos para WhatsApp</small></div>
+      </div>
+    </nav>
+
+    <!-- Barra de estado -->
+    <div class="statusbar" id="statusBar"></div>
+
+    <!-- ══════════════════════════════════════
+         CARGA DE ARCHIVOS
+    ══════════════════════════════════════ -->
+    <section class="upload-grid">
+
+      <!-- Archivo REU -->
+      <div class="ucard" id="dropREU" onclick="document.getElementById('inputREU').click()">
+        <span class="utag" id="tagREU">REU</span>
+        <span class="uicon">📋</span>
+        <h3>Reporte de Encuestas (REU)</h3>
+        <p>Reuniones / pre-turno<br><small>REPORTE_ENCUESTAS_…xlsb</small></p>
+        <button class="ubtn" onclick="event.stopPropagation(); document.getElementById('inputREU').click()">
+          Seleccionar archivo REU
+        </button>
+        <div class="ufname" id="nameREU"></div>
+        <input type="file" id="inputREU" accept=".xlsx,.xls,.xlsb,.csv" style="display:none">
+      </div>
+
+      <!-- Archivo VIS -->
+      <div class="ucard" id="dropVIS" onclick="document.getElementById('inputVIS').click()">
+        <span class="utag" id="tagVIS">VIS</span>
+        <span class="uicon">📍</span>
+        <h3>Reporte de Visitas (VIS)</h3>
+        <p>Visitas operativas<br><small>R_VIS_OPE_…xlsb</small></p>
+        <button class="ubtn" onclick="event.stopPropagation(); document.getElementById('inputVIS').click()">
+          Seleccionar archivo VIS
+        </button>
+        <div class="ufname" id="nameVIS"></div>
+        <input type="file" id="inputVIS" accept=".xlsx,.xls,.xlsb,.csv" style="display:none">
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════
+         CONFIGURACIÓN
+    ══════════════════════════════════════ -->
+    <section class="cfg-row">
+      <div class="cfg-card">
+        <label for="repDate">📅 Fecha del reporte</label>
+        <input type="date" id="repDate">
+      </div>
+      <div class="cfg-card">
+        <label for="metaJefe">🎯 Meta visitas — Jefes</label>
+        <input type="number" id="metaJefe" value="10" min="1">
+      </div>
+      <div class="cfg-card">
+        <label for="metaSup">🎯 Meta visitas — Supervisores</label>
+        <input type="number" id="metaSup" value="25" min="1">
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+         NOVEDADES / AUSENCIAS
+    ══════════════════════════════════════ -->
+    <section class="abs-wrap">
+      <h3>⚠️ Novedades del día
+        <span class="abs-subtitle">— marca quien no trabajó hoy</span>
+      </h3>
+      <div class="abs-grid" id="absGrid"></div>
+    </section>
+
+    <!-- Botón generar -->
+    <button class="gen-btn" id="genBtn" disabled onclick="generate()">
+      ⚡ Generar Reporte del Día
+    </button>
+
+    <!-- ══════════════════════════════════════
+         RESULTADO (oculto hasta generar)
+    ══════════════════════════════════════ -->
+    <div id="repOut">
+
+      <!-- Tarjetas resumen -->
+      <div class="sumcards" id="sumCards"></div>
+
+      <!-- Botones de acción -->
+      <div class="actions">
+        <button class="abtn primary" onclick="downloadImg()">📸 Descargar imagen</button>
+        <button class="abtn" onclick="copyMsg('reu')">📋 Copiar mensaje REU</button>
+        <button class="abtn" onclick="copyMsg('vis')">📋 Copiar mensaje VIS</button>
+      </div>
+
+      <!-- Tabla principal (zona de captura) -->
+      <div id="captureZone">
+        <div class="rep-label">Reporte Diario · Región Norte</div>
+        <div class="rep-date" id="repDateLbl"></div>
+        <table id="repTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>CC</th>
+              <th>Nombre</th>
+              <th>Cargo</th>
+              <th>REU</th>
+              <th>VIS</th>
+              <th>Meta</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="repBody"></tbody>
+        </table>
+        <div class="legend">
+          <span>🟢 Sobre meta</span>
+          <span>🔴 REU=0 / Bajo meta</span>
+          <span>🟡 Novedad</span>
+          <span id="legJefe"></span>
+          <span id="legSup"></span>
+        </div>
+      </div>
+
+      <!-- Mensaje REU -->
+      <div class="msg-card">
+        <h3>💬 Mensaje REU — quiénes no marcaron reunión</h3>
+        <div class="msgbox" id="msgREU"></div>
+        <button class="copy-btn" onclick="copyMsg('reu')">Copiar mensaje</button>
+      </div>
+
+      <!-- Mensaje VIS -->
+      <div class="msg-card">
+        <h3>💬 Mensaje VIS — visitas bajo la meta</h3>
+        <div class="msgbox" id="msgVIS"></div>
+        <button class="copy-btn" onclick="copyMsg('vis')">Copiar mensaje</button>
+      </div>
+
+    </div><!-- /repOut -->
+
+  </main>
+
+  <!-- ══════════════════════════════════════
+       SCRIPTS (al final del body)
+  ══════════════════════════════════════ -->
+  <script src="data/persons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/fileLoader.js"></script>
+  <script src="js/absences.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/messages.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
