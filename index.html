@@ -22,7 +22,8 @@
        HEADER
   ══════════════════════════════════════ -->
   <header class="hdr">
-    <div class="hdr-icon"></div>
+    <div class="hdr-icon"> <img src="img/img.webp" alt=""></div>
+    
     <div>
       <h1>Control Diario</h1>
       <p>Reuniones · Visitas — Región Norte</p>
@@ -93,10 +94,14 @@
     <!-- ══════════════════════════════════════
          CONFIGURACIÓN
     ══════════════════════════════════════ -->
-    <section class="cfg-row">
+    <section class="cfg-row cfg-row-4">
       <div class="cfg-card">
-        <label for="repDate">📅 Fecha del reporte</label>
-        <input type="date" id="repDate">
+        <label for="repDateREU">📅 Fecha REU (hoy)</label>
+        <input type="date" id="repDateREU">
+      </div>
+      <div class="cfg-card">
+        <label for="repDateVIS">📅 Fecha VIS (ayer)</label>
+        <input type="date" id="repDateVIS">
       </div>
       <div class="cfg-card">
         <label for="metaJefe">🎯 Meta visitas — Jefes</label>
@@ -148,10 +153,9 @@
               <th>#</th>
               <th>CC</th>
               <th>Nombre</th>
-              <th>Cargo</th>
               <th>REU</th>
               <th>VIS</th>
-              <th>Meta</th>
+              <th>Prom. Mes</th>
               <th>Estado</th>
             </tr>
           </thead>
@@ -161,8 +165,6 @@
           <span>🟢 Sobre meta</span>
           <span>🔴 REU=0 / Bajo meta</span>
           <span>🟡 Novedad</span>
-          <span id="legJefe"></span>
-          <span id="legSup"></span>
         </div>
       </div>
 
@@ -180,6 +182,9 @@
         <button class="copy-btn" onclick="copyMsg('vis')">Copiar mensaje</button>
       </div>
 
+      <!-- Panel acumulador mensual -->
+      <div class="acc-panel" id="accPanel"></div>
+
     </div><!-- /repOut -->
 
   </main>
@@ -193,6 +198,7 @@
   <script src="js/absences.js"></script>
   <script src="js/report.js"></script>
   <script src="js/messages.js"></script>
+  <script src="js/accumulator.js"></script>
   <script src="js/app.js"></script>
 
 </body>

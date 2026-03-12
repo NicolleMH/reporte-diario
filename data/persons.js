@@ -2,6 +2,11 @@
 // data/persons.js
 // Lista fija de personas del equipo - Región Norte
 // Para agregar o quitar personas, edita este archivo
+//
+// Campo "inicio" (opcional): fecha desde la que la persona
+// empieza a contar. Los días hábiles anteriores se cuentan
+// como ausentes automáticamente en el promedio mensual.
+// Formato: 'YYYY-MM-DD'
 // ══════════════════════════════════════════════
 
 const PERSONS = [
@@ -23,7 +28,7 @@ const PERSONS = [
   { cc: '1053792615', nombre: 'DANIEL BETANCUR PELAEZ',             cargo: 'Supervisor' },
   { cc: '1088276958', nombre: 'VICTORIA EUGENIA HINCAPIE CUBIDES', cargo: 'Supervisor' },
   { cc: '15879925',   nombre: 'SAMUEL TRIGOS CHINCHILLA',           cargo: 'Supervisor' },
-  { cc: '1020455030', nombre: 'ESTEBAN GOMEZ ARROYAVE',              cargo: 'Supervisor' },
+  { cc: '1020455030', nombre: 'ESTEBAN GOMEZ ARROYAVE',              cargo: 'Supervisor', inicio: '2026-03-02' },
 
   // ── GERENTE ──
   { cc: '32228053',   nombre: 'DIANA ORTEGA',                       cargo: 'Gerente' },

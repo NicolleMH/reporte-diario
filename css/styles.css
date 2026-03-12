@@ -66,10 +66,11 @@ body {
 .hdr {
   background: linear-gradient(135deg, var(--claro-red2) 0%, var(--claro-red) 50%, var(--claro-orange) 100%);
   border-bottom: none;
-  padding: 16px 32px;
+  padding: 0 32px;
+  height: 72px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   box-shadow: 0 3px 12px rgba(227, 6, 19, .35);
   position: relative;
   overflow: hidden;
@@ -100,18 +101,11 @@ body {
   pointer-events: none;
 }
 
-.hdr-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(255,255,255,.22);
-  border: 1.5px solid rgba(255,255,255,.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
+.hdr-logo {
+  height: 56px;
+  width: auto;
+  object-fit: contain;
   flex-shrink: 0;
-  backdrop-filter: blur(4px);
 }
 
 .hdr h1 {
@@ -317,6 +311,10 @@ body {
   margin-bottom: 18px;
 }
 
+.cfg-row-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .cfg-card {
   background: var(--s1);
   border: 1px solid var(--border);
@@ -471,16 +469,16 @@ body {
 ══════════════════════════════════════════════ */
 .sumcards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 22px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
 }
 
 .sumcard {
   background: var(--s1);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
+  border-radius: 10px;
+  padding: 10px 8px;
   text-align: center;
   box-shadow: var(--shadow-sm);
   transition: box-shadow .2s, transform .2s;
@@ -493,13 +491,13 @@ body {
 
 .sumcard .val {
   font-family: var(--mono);
-  font-size: 28px;
+  font-size: 20px;
   font-weight: 700;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   color: var(--text);
 }
 
-.sumcard .lbl  { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; }
+.sumcard .lbl  { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
 .sumcard.warn .val { color: var(--claro-red);    }
 .sumcard.ok   .val { color: var(--green);         }
 .sumcard.info .val { color: var(--claro-orange);  }
@@ -630,6 +628,7 @@ body {
 
 .bdg-ok   { background: rgba(26, 173, 86,  .12); color: var(--green);        }
 .bdg-fail { background: rgba(227, 6,  19,  .12); color: var(--claro-red);    }
+.bdg-double { background: rgba(26, 173, 86, .22); color: var(--green); font-weight: 700; border: 1px solid rgba(26,173,86,.4); }
 .bdg-grn  { background: rgba(26, 173, 86,  .12); color: var(--green);        }
 .bdg-red  { background: rgba(227, 6,  19,  .12); color: var(--claro-red);    }
 .bdg-neu  { background: var(--s2);                color: var(--muted);        }
@@ -724,11 +723,70 @@ body {
 @media (max-width: 900px) {
   .upload-grid,
   .cfg-row,
-  .sumcards     { grid-template-columns: 1fr; }
+  .sumcards     { grid-template-columns: repeat(2, 1fr); }
 
   .wrap         { padding: 16px; }
 
   .steps        { flex-direction: column; }
   .step         { border-right: none; border-bottom: 1px solid var(--border); }
   .step:last-child { border-bottom: none; }
+}
+/* ══════════════════════════════════════════════
+   ACUMULADOR MENSUAL
+══════════════════════════════════════════════ */
+.acc-panel {
+  margin: 16px 0 8px;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.acc-info {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.acc-info strong {
+  color: var(--fg);
+}
+
+.acc-reset-btn {
+  margin-left: auto;
+  padding: 5px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+
+.acc-reset-btn:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* Fila de persona excluida de mensajes */
+.row-excluded td {
+  opacity: 0.75;
+}
+
+/* Etiqueta "G" de Gerente/excluido */
+.excl-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--yellow);
+  border: 1px solid var(--yellow);
+  border-radius: 3px;
+  padding: 0 3px;
+  margin-left: 4px;
+  vertical-align: middle;
+  opacity: 0.8;
 }

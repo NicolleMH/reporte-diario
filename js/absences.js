@@ -11,10 +11,15 @@ const ABSENCE_TYPES = [
   'Otro',
 ];
 
+/**
+ * Tipos donde la persona SÍ trabaja y SUS VISITAS CUENTAN,
+ * pero se excluye del reporte de REU y no suma como día ausente
+ * en el promedio mensual.
+ */
+const WORKING_ABSENCES = new Set(['Viaje']);
 
 /**
  * Construye el grid de checkboxes de ausencias
- * a partir de la lista de PERSONS
  */
 function buildAbsGrid() {
   const grid = document.getElementById('absGrid');
@@ -39,10 +44,9 @@ function buildAbsGrid() {
   });
 }
 
-
 /**
  * Retorna un objeto con las ausencias marcadas
- * { cc: 'tipo', cc: 'tipo', ... }
+ * { cc: 'tipo', ... }
  */
 function getAbsences() {
   const absences = {};
@@ -55,4 +59,13 @@ function getAbsences() {
   });
 
   return absences;
+}
+
+/**
+ * ¿Esta ausencia significa que la persona NO trabajó ese día?
+ * (Incapacidad, Día libre, Vacaciones → true)
+ * (Viaje → false, sí trabajó)
+ */
+function isNonWorkingAbsence(tipoAusencia) {
+  return !!tipoAusencia && !WORKING_ABSENCES.has(tipoAusencia);
 }

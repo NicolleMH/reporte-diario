@@ -1,30 +1,33 @@
 // ══════════════════════════════════════════════
 // js/app.js
 // Punto de entrada — inicialización de la app
-// Se ejecuta cuando carga la página
 // ══════════════════════════════════════════════
 
-
-/**
- * Inicialización principal
- */
 function init() {
-  // Mostrar la fecha de hoy en el badge del header
   const today = new Date();
   const pad   = n => String(n).padStart(2, '0');
+
+  // Badge del header
   document.getElementById('todayBadge').textContent =
     `${pad(today.getDate())}/${pad(today.getMonth() + 1)}/${today.getFullYear()}`;
 
-  // Pre-llenar la fecha del reporte con hoy
-  document.getElementById('repDate').value =
+  // REU = hoy
+  document.getElementById('repDateREU').value =
     `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
 
-  // Construir grid de ausencias
-  buildAbsGrid();
+  // VIS = ayer (retroceder 1 día, saltando fin de semana)
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  // Si ayer fue domingo, ir al viernes
+  if (yesterday.getDay() === 0) yesterday.setDate(yesterday.getDate() - 2);
+  // Si ayer fue sábado, ir al viernes
+  if (yesterday.getDay() === 6) yesterday.setDate(yesterday.getDate() - 1);
 
-  // Activar drag & drop en las zonas de carga
+  document.getElementById('repDateVIS').value =
+    `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
+
+  buildAbsGrid();
   initFileDropZones();
 }
 
-// Arrancar cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', init);
